@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CatGitHub - Host de Imágenes y Videos con GitHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #24292e;
+            --secondary-color: #0366d6;
+            --accent-color: #28a745;
+            --light-color: #f6f8fa;
+            --dark-color: #1b1f23;
+            --danger-color: #d73a49;
+            --border-color: #e1e4e8;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --radius: 6px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: var(--accent-color);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            transition: background-color 0.2s;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        nav a.active {
+            background-color: var(--secondary-color);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        .sidebar {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--primary-color);
+        }
+
+        .config-section {
+            margin-bottom: 25px;
+        }
+
+        .config-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .config-section input, .config-section select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .config-section button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .config-section button:hover {
+            background-color: #005cc5;
+        }
+
+        .github-status {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: var(--radius);
+            border-left: 4px solid var(--accent-color);
+            font-size: 14px;
+        }
+
+        .github-status h4 {
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .github-status.connected {
+            border-left-color: var(--accent-color);
+        }
+
+        .github-status.disconnected {
+            border-left-color: var(--danger-color);
+        }
+
+        .content-area {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .tab-header {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            background-color: var(--light-color);
+        }
+
+        .tab.active {
+            color: var(--secondary-color);
+            border-bottom-color: var(--secondary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            transition: border-color 0.3s;
+        }
+
+        .upload-area.drag-over {
+            border-color: var(--secondary-color);
+            background-color: rgba(3, 102, 214, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 48px;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .upload-area h3 {
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .upload-btn:hover {
+            background-color: #22863a;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .album-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .album-options select, .album-options input {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            flex-grow: 1;
+        }
+
+        .album-options button {
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .results {
+            background-color: var(--light-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .results h3 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .link-container {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .link-container input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius) 0 0 var(--radius);
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .link-container button {
+            padding: 10px 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            cursor: pointer;
+        }
+
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .album-card {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .album-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .album-thumbnail {
+            height: 150px;
+            background-color: var(--light-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .album-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .album-info {
+            padding: 15px;
+        }
+
+        .album-info h4 {
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .album-info p {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .media-item {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            background-color: white;
+        }
+
+        .media-preview {
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: var(--light-color);
+        }
+
+        .media-preview img, .media-preview video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .media-info {
+            padding: 10px;
+            font-size: 12px;
+        }
+
+        .media-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 5px;
+        }
+
+        .media-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .media-actions button {
+            flex-grow: 1;
+            padding: 5px;
+            font-size: 11px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            background-color: var(--light-color);
+        }
+
+        .media-actions button:hover {
+            background-color: var(--border-color);
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #005cc5;
+        }
+
+        .btn-success {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #22863a;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .notification.success {
+            background-color: var(--accent-color);
+        }
+
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav ul {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fab fa-github"></i>
+                <span>CatGitHub</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" data-tab="upload">Subir Archivos</a></li>
+                    <li><a href="#" data-tab="albums">Álbumes</a></li>
+                    <li><a href="#" data-tab="gallery">Galería</a></li>
+                    <li><a href="#" data-tab="help">Ayuda</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="sidebar">
+                <h3><i class="fas fa-cog"></i> Configuración GitHub</h3>
+                
+                <div class="config-section">
+                    <label for="githubToken">Token de Acceso GitHub</label>
+                    <input type="password" id="githubToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+                    <small>Necesitas un token con permisos "repo" para usar esta aplicación</small>
+                </div>
+                
+                <div class="config-section">
+                    <label for="githubRepo">Repositorio</label>
+                    <input type="text" id="githubRepo" placeholder="usuario/nombre-repo">
+                </div>
+                
+                <div class="config-section">
+                    <label for="githubBranch">Rama</label>
+                    <input type="text" id="githubBranch" value="main" placeholder="main">
+                </div>
+                
+                <div class="config-section">
+                    <label for="githubFolder">Carpeta (opcional)</label>
+                    <input type="text" id="githubFolder" placeholder="media/">
+                </div>
+                
+                <button id="connectBtn"><i class="fas fa-plug"></i> Conectar a GitHub</button>
+                
+                <div class="github-status disconnected" id="githubStatus">
+                    <h4><i class="fas fa-times-circle"></i> No conectado</h4>
+                    <p>Conecta tu cuenta de GitHub para comenzar a subir archivos</p>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Pestaña Subir Archivos -->
+                <div class="tab-content active" id="upload-tab">
+                    <div class="tab-header">
+                        <div class="tab active" data-tab="upload">Subir Archivos</div>
+                        <div class="tab" data-tab="links">Enlaces Generados</div>
+                    </div>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Arrastra y suelta tus archivos aquí</h3>
+                        <p>Sube imágenes (JPG, PNG, GIF) o videos (MP4, WebM). Límite: 25 MB por archivo</p>
+                        <div class="upload-btn" id="uploadTrigger">Seleccionar Archivos</div>
+                        <input type="file" id="fileInput" multiple accept="image/*,video/*">
+                    </div>
+                    
+                    <div class="album-options">
+                        <select id="albumSelect">
+                            <option value="">Sin álbum</option>
+                            <option value="new">Crear nuevo álbum</option>
+                        </select>
+                        <input type="text" id="newAlbumName" placeholder="Nombre del nuevo álbum" style="display: none;">
+                        <button id="toggleAlbumBtn"><i class="fas fa-folder-plus"></i> Crear Álbum</button>
+                    </div>
+                    
+                    <div class="progress-container" style="display: none;" id="progressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">Preparando subida...</div>
+                    </div>
+                    
+                    <div class="results" id="resultsContainer" style="display: none;">
+                        <h3>Enlaces generados:</h3>
+                        <div id="linksList"></div>
+                    </div>
+                </div>
+                
+                <!-- Pestaña Álbumes -->
+                <div class="tab-content" id="albums-tab">
+                    <div class="tab-header">
+                        <div class="tab active" data-tab="albums">Mis Álbumes</div>
+                    </div>
+                    
+                    <div id="albumsContainer">
+                        <p>Aquí aparecerán tus álbumes creados. Conecta tu cuenta de GitHub para verlos.</p>
+                        <div class="album-grid" id="albumGrid"></div>
+                    </div>
+                </div>
+                
+                <!-- Pestaña Galería -->
+                <div class="tab-content" id="gallery-tab">
+                    <div class="tab-header">
+                        <div class="tab active" data-tab="gallery">Galería</div>
+                        <div class="tab" data-tab="search">Buscar</div>
+                    </div>
+                    
+                    <div id="galleryContainer">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3>Archivos subidos</h3>
+                            <div>
+                                <input type="text" id="searchMedia" placeholder="Buscar archivos..." style="padding: 8px; width: 200px; border: 1px solid var(--border-color); border-radius: var(--radius);">
+                            </div>
+                        </div>
+                        
+                        <div class="media-grid" id="mediaGrid"></div>
+                    </div>
+                </div>
+                
+                <!-- Pestaña Ayuda -->
+                <div class="tab-content" id="help-tab">
+                    <div class="tab-header">
+                        <div class="tab active" data-tab="help">Ayuda</div>
+                    </div>
+                    
+                    <div id="helpContent">
+                        <h3>Cómo usar CatGitHub</h3>
+                        <ol>
+                            <li>Obtén un token de acceso personal de GitHub desde <a href="https://github.com/settings/tokens" target="_blank">Configuración > Developer settings > Personal access tokens</a></li>
+                            <li>Habilita los permisos "repo" para el token</li>
+                            <li>Ingresa el token, repositorio y rama en la configuración</li>
+                            <li>Haz clic en "Conectar a GitHub"</li>
+                            <li>Arrastra y suelta archivos o haz clic en "Seleccionar Archivos"</li>
+                            <li>Selecciona un álbum existente o crea uno nuevo</li>
+                            <li>¡Listo! Obtendrás enlaces directos a tus archivos</li>
+                        </ol>
+                        
+                        <h3>Características</h3>
+                        <ul>
+                            <li><strong>Subida múltiple:</strong> Sube varios archivos a la vez</li>
+                            <li><strong>Álbumes:</strong> Organiza tus imágenes y videos en álbumes</li>
+                            <li><strong>Enlaces directos:</strong> Genera enlaces directos a tus archivos</li>
+                            <li><strong>Galería:</strong> Visualiza todos tus archivos subidos</li>
+                            <li><strong>Compartir:</strong> Comparte álbumes completos con un solo enlace</li>
+                        </ul>
+                        
+                        <h3>Notas importantes</h3>
+                        <ul>
+                            <li>GitHub tiene un límite de 100 MB por archivo</li>
+                            <li>Los archivos se almacenan en tu repositorio de GitHub</li>
+                            <li>Puedes acceder a tus archivos desde cualquier lugar</li>
+                            <li>Los enlaces son permanentes mientras no elimines el repositorio</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <footer>
+        <div class="container">
+            <p>CatGitHub - Un host de imágenes y videos usando GitHub como almacenamiento</p>
+            <p>Esta es una aplicación de demostración. Para uso en producción, necesitarías implementar un backend para manejar el token de GitHub de forma segura.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Variables de estado
+        let githubConnected = false;
+        let currentAlbum = '';
+        let albums = [];
+        let mediaFiles = [];
+        let uploadQueue = [];
+        let uploading = false;
+
+        // Elementos DOM
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadTrigger = document.getElementById('uploadTrigger');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const linksList = document.getElementById('linksList');
+        const albumSelect = document.getElementById('albumSelect');
+        const newAlbumName = document.getElementById('newAlbumName');
+        const toggleAlbumBtn = document.getElementById('toggleAlbumBtn');
+        const connectBtn = document.getElementById('connectBtn');
+        const githubStatus = document.getElementById('githubStatus');
+        const githubToken = document.getElementById('githubToken');
+        const githubRepo = document.getElementById('githubRepo');
+        const githubBranch = document.getElementById('githubBranch');
+        const githubFolder = document.getElementById('githubFolder');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const albumGrid = document.getElementById('albumGrid');
+        const mediaGrid = document.getElementById('mediaGrid');
+        const notification = document.getElementById('notification');
+        const searchMedia = document.getElementById('searchMedia');
+
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cargar configuración guardada
+            loadConfig();
+            
+            // Configurar event listeners
+            setupEventListeners();
+            
+            // Cargar datos simulados
+            loadMockData();
+        });
+
+        // Cargar configuración guardada
+        function loadConfig() {
+            const savedToken = localStorage.getItem('catgithub_token');
+            const savedRepo = localStorage.getItem('catgithub_repo');
+            const savedBranch = localStorage.getItem('catgithub_branch');
+            const savedFolder = localStorage.getItem('catgithub_folder');
+            
+            if (savedToken) githubToken.value = savedToken;
+            if (savedRepo) githubRepo.value = savedRepo;
+            if (savedBranch) githubBranch.value = savedBranch;
+            if (savedFolder) githubFolder.value = savedFolder;
+            
+            // Verificar si hay configuración guardada
+            if (savedToken && savedRepo) {
+                // Simular conexión para demostración
+                simulateConnection();
+            }
+        }
+
+        // Guardar configuración
+        function saveConfig() {
+            localStorage.setItem('catgithub_token', githubToken.value);
+            localStorage.setItem('catgithub_repo', githubRepo.value);
+            localStorage.setItem('catgithub_branch', githubBranch.value);
+            localStorage.setItem('catgithub_folder', githubFolder.value);
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Pestañas
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Actualizar pestañas activas
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar contenido correspondiente
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                    
+                    // Cargar datos si es necesario
+                    if (tabId === 'albums') {
+                        loadAlbums();
+                    } else if (tabId === 'gallery') {
+                        loadGallery();
+                    }
+                });
+            });
+
+            // Área de subida
+            uploadTrigger.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('drag-over');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('drag-over');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+                
+                if (e.dataTransfer.files.length) {
+                    handleFiles(e.dataTransfer.files);
+                }
+            });
+
+            // Selector de álbumes
+            albumSelect.addEventListener('change', function() {
+                if (this.value === 'new') {
+                    newAlbumName.style.display = 'block';
+                    toggleAlbumBtn.innerHTML = '<i class="fas fa-check"></i> Crear';
+                } else {
+                    newAlbumName.style.display = 'none';
+                    toggleAlbumBtn.innerHTML = '<i class="fas fa-folder-plus"></i> Crear Álbum';
+                    currentAlbum = this.value;
+                }
+            });
+            
+            toggleAlbumBtn.addEventListener('click', function() {
+                if (albumSelect.value === 'new') {
+                    const albumName = newAlbumName.value.trim();
+                    if (albumName) {
+                        createAlbum(albumName);
+                        newAlbumName.value = '';
+                        albumSelect.value = '';
+                        newAlbumName.style.display = 'none';
+                        toggleAlbumBtn.innerHTML = '<i class="fas fa-folder-plus"></i> Crear Álbum';
+                    } else {
+                        showNotification('Ingresa un nombre para el álbum', 'error');
+                    }
+                } else {
+                    albumSelect.value = 'new';
+                    newAlbumName.style.display = 'block';
+                    toggleAlbumBtn.innerHTML = '<i class="fas fa-check"></i> Crear';
+                }
+            });
+
+            // Botón de conexión
+            connectBtn.addEventListener('click', connectToGitHub);
+            
+            // Búsqueda
+            searchMedia.addEventListener('input', function() {
+                filterMedia(this.value);
+            });
+        }
+
+        // Simular conexión para demostración
+        function simulateConnection() {
+            githubConnected = true;
+            githubStatus.className = 'github-status connected';
+            githubStatus.innerHTML = `
+                <h4><i class="fas fa-check-circle"></i> Conectado</h4>
+                <p>Repositorio: ${githubRepo.value || 'No especificado'}</p>
+            `;
+            
+            showNotification('Conectado a GitHub (simulación)', 'success');
+        }
+
+        // Conectar a GitHub
+        function connectToGitHub() {
+            const token = githubToken.value.trim();
+            const repo = githubRepo.value.trim();
+            const branch = githubBranch.value.trim() || 'main';
+            
+            if (!token) {
+                showNotification('Ingresa un token de GitHub', 'error');
+                return;
+            }
+            
+            if (!repo) {
+                showNotification('Ingresa un repositorio (usuario/repo)', 'error');
+                return;
+            }
+            
+            // Guardar configuración
+            saveConfig();
+            
+            // En una aplicación real, aquí validarías el token y el repositorio
+            // con la API de GitHub
+            
+            // Simular conexión exitosa
+            simulateConnection();
+        }
+
+        // Manejar selección de archivos
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            handleFiles(files);
+            fileInput.value = '';
+        }
+
+        // Procesar archivos
+        function handleFiles(files) {
+            if (!githubConnected) {
+                showNotification('Primero conecta tu cuenta de GitHub', 'error');
+                return;
+            }
+            
+            // Limitar a 10 archivos por lote
+            const fileList = Array.from(files).slice(0, 10);
+            
+            // Validar archivos
+            const validFiles = [];
+            for (const file of fileList) {
+                if (file.size > 25 * 1024 * 1024) {
+                    showNotification(`El archivo ${file.name} supera el límite de 25MB`, 'error');
+                    continue;
+                }
+                
+                if (!file.type.match('image.*') && !file.type.match('video.*')) {
+                    showNotification(`El archivo ${file.name} no es una imagen o video válido`, 'error');
+                    continue;
+                }
+                
+                validFiles.push(file);
+            }
+            
+            if (validFiles.length === 0) return;
+            
+            // Agregar a la cola de subida
+            uploadQueue.push(...validFiles);
+            
+            // Mostrar mensaje
+            showNotification(`${validFiles.length} archivo(s) listo(s) para subir`, 'success');
+            
+            // Iniciar subida si no está en progreso
+            if (!uploading) {
+                processUploadQueue();
+            }
+        }
+
+        // Procesar cola de subida
+        function processUploadQueue() {
+            if (uploadQueue.length === 0) {
+                uploading = false;
+                return;
+            }
+            
+            uploading = true;
+            const file = uploadQueue.shift();
+            uploadFile(file);
+        }
+
+        // Subir archivo (simulación)
+        function uploadFile(file) {
+            // Mostrar progreso
+            progressContainer.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressText.textContent = `Preparando ${file.name}...`;
+            
+            // Simular subida
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 20;
+                if (progress > 100) progress = 100;
+                
+                progressFill.style.width = `${progress}%`;
+                progressText.textContent = `Subiendo ${file.name}... ${Math.round(progress)}%`;
+                
+                if (progress === 100) {
+                    clearInterval(interval);
+                    
+                    // Simular subida completada
+                    setTimeout(() => {
+                        onUploadComplete(file);
+                    }, 500);
+                }
+            }, 200);
+        }
+
+        // Cuando la subida se completa
+        function onUploadComplete(file) {
+            // Generar nombre único
+            const fileId = Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            const fileExt = file.name.split('.').pop();
+            const fileName = `file_${fileId}.${fileExt}`;
+            
+            // Determinar la URL (en una aplicación real, sería la URL de GitHub)
+            const isImage = file.type.startsWith('image');
+            let fileUrl;
+            
+            // Usar imágenes de placeholder para demostración
+            if (isImage) {
+                fileUrl = `https://picsum.photos/seed/${fileId}/800/600`;
+            } else {
+                // URL de video de ejemplo
+                fileUrl = `https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4`;
+            }
+            
+            // Crear objeto de archivo
+            const fileData = {
+                id: fileId,
+                name: fileName,
+                originalName: file.name,
+                url: fileUrl,
+                type: file.type,
+                size: file.size,
+                album: currentAlbum,
+                date: new Date().toISOString(),
+                thumbnail: isImage ? fileUrl : 'https://i.imgur.com/3wQ5W7B.png'
+            };
+            
+            // Agregar a la lista de archivos
+            mediaFiles.push(fileData);
+            
+            // Mostrar enlace generado
+            showGeneratedLink(fileData);
+            
+            // Continuar con el siguiente archivo en la cola
+            setTimeout(() => {
+                processUploadQueue();
+            }, 500);
+        }
+
+        // Mostrar enlace generado
+        function showGeneratedLink(fileData) {
+            // Mostrar contenedor de resultados si está oculto
+            resultsContainer.style.display = 'block';
+            
+            // Crear elemento de enlace
+            const linkItem = document.createElement('div');
+            linkItem.className = 'link-container';
+            linkItem.innerHTML = `
+                <input type="text" value="${fileData.url}" readonly>
+                <button class="copy-btn" data-url="${fileData.url}">
+                    <i class="fas fa-copy"></i>
+                </button>
+            `;
+            
+            linksList.appendChild(linkItem);
+            
+            // Agregar evento de copia
+            const copyBtn = linkItem.querySelector('.copy-btn');
+            copyBtn.addEventListener('click', function() {
+                const url = this.getAttribute('data-url');
+                navigator.clipboard.writeText(url).then(() => {
+                    showNotification('Enlace copiado al portapapeles', 'success');
+                });
+            });
+            
+            // Mostrar notificación
+            showNotification(`${fileData.originalName} subido correctamente`, 'success');
+        }
+
+        // Crear álbum
+        function createAlbum(name) {
+            const albumId = 'album_' + Date.now();
+            const newAlbum = {
+                id: albumId,
+                name: name,
+                count: 0,
+                thumbnail: '',
+                date: new Date().toISOString()
+            };
+            
+            albums.push(newAlbum);
+            currentAlbum = albumId;
+            
+            // Actualizar selector de álbumes
+            updateAlbumSelect();
+            
+            // Mostrar notificación
+            showNotification(`Álbum "${name}" creado`, 'success');
+            
+            // Si estamos en la pestaña de álbumes, actualizar
+            if (document.querySelector('.tab.active').getAttribute('data-tab') === 'albums') {
+                loadAlbums();
+            }
+        }
+
+        // Actualizar selector de álbumes
+        function updateAlbumSelect() {
+            // Limpiar selector (excepto las opciones por defecto)
+            while (albumSelect.options.length > 2) {
+                albumSelect.remove(2);
+            }
+            
+            // Agregar álbumes
+            albums.forEach(album => {
+                const option = document.createElement('option');
+                option.value = album.id;
+                option.textContent = album.name;
+                albumSelect.appendChild(option);
+            });
+        }
+
+        // Cargar álbumes
+        function loadAlbums() {
+            albumGrid.innerHTML = '';
+            
+            if (albums.length === 0) {
+                albumGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #666;">No hay álbumes creados aún</p>';
+                return;
+            }
+            
+            albums.forEach(album => {
+                const albumCard = document.createElement('div');
+                albumCard.className = 'album-card';
+                albumCard.innerHTML = `
+                    <div class="album-thumbnail">
+                        ${album.thumbnail ? 
+                          `<img src="${album.thumbnail}" alt="${album.name}">` : 
+                          `<i class="fas fa-folder" style="font-size: 48px; color: #0366d6;"></i>`}
+                    </div>
+                    <div class="album-info">
+                        <h4>${album.name}</h4>
+                        <p>${album.count} archivos</p>
+                        <p>Creado: ${new Date(album.date).toLocaleDateString()}</p>
+                    </div>
+                `;
+                
+                albumCard.addEventListener('click', () => {
+                    viewAlbum(album.id);
+                });
+                
+                albumGrid.appendChild(albumCard);
+            });
+        }
+
+        // Ver álbum
+        function viewAlbum(albumId) {
+            // Cambiar a la pestaña de galería
+            document.querySelector('[data-tab="gallery"]').click();
+            
+            // Filtrar medios por álbum
+            const albumMedia = mediaFiles.filter(file => file.album === albumId);
+            
+            // Mostrar en galería
+            displayMedia(albumMedia);
+            
+            // Mostrar nombre del álbum
+            const album = albums.find(a => a.id === albumId);
+            document.querySelector('#galleryContainer h3').textContent = `Álbum: ${album.name}`;
+        }
+
+        // Cargar galería
+        function loadGallery() {
+            displayMedia(mediaFiles);
+        }
+
+        // Mostrar medios en galería
+        function displayMedia(files) {
+            mediaGrid.innerHTML = '';
+            
+            if (files.length === 0) {
+                mediaGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: #666;">No hay archivos para mostrar</p>';
+                return;
+            }
+            
+            files.forEach(file => {
+                const mediaItem = document.createElement('div');
+                mediaItem.className = 'media-item';
+                
+                const isImage = file.type.startsWith('image');
+                
+                mediaItem.innerHTML = `
+                    <div class="media-preview">
+                        ${isImage ? 
+                          `<img src="${file.thumbnail}" alt="${file.originalName}" loading="lazy">` : 
+                          `<video src="${file.url}" controls></video>`}
+                    </div>
+                    <div class="media-info">
+                        <div class="media-name">${file.originalName}</div>
+                        <div class="media-actions">
+                            <button class="copy-link" data-url="${file.url}">
+                                <i class="fas fa-link"></i> Enlace
+                            </button>
+                            <button class="view-original" data-url="${file.url}">
+                                <i class="fas fa-external-link-alt"></i> Ver
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                mediaGrid.appendChild(mediaItem);
+                
+                // Agregar eventos a los botones
+                const copyBtn = mediaItem.querySelector('.copy-link');
+                copyBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const url = this.getAttribute('data-url');
+                    navigator.clipboard.writeText(url).then(() => {
+                        showNotification('Enlace copiado al portapapeles', 'success');
+                    });
+                });
+                
+                const viewBtn = mediaItem.querySelector('.view-original');
+                viewBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const url = this.getAttribute('data-url');
+                    window.open(url, '_blank');
+                });
+            });
+        }
+
+        // Filtrar medios
+        function filterMedia(query) {
+            const filtered = mediaFiles.filter(file => 
+                file.originalName.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            displayMedia(filtered);
+        }
+
+        // Mostrar notificación
+        function showNotification(message, type = 'info') {
+            notification.textContent = message;
+            notification.className = 'notification';
+            notification.classList.add(type);
+            notification.classList.add('show');
+            
+            // Icono según tipo
+            let icon = 'fas fa-info-circle';
+            if (type === 'success') icon = 'fas fa-check-circle';
+            if (type === 'error') icon = 'fas fa-exclamation-circle';
+            
+            notification.innerHTML = `<i class="${icon}"></i> ${message}`;
+            
+            // Ocultar después de 3 segundos
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Cargar datos simulados
+        function loadMockData() {
+            // Álbumes de ejemplo
+            albums = [
+                {
+                    id: 'album_1',
+                    name: 'Vacaciones 2023',
+                    count: 8,
+                    thumbnail: 'https://picsum.photos/seed/vacaciones/300/200',
+                    date: '2023-07-15T10:30:00Z'
+                },
+                {
+                    id: 'album_2',
+                    name: 'Proyecto Diseño',
+                    count: 12,
+                    thumbnail: 'https://picsum.photos/seed/diseno/300/200',
+                    date: '2023-09-22T14:20:00Z'
+                },
+                {
+                    id: 'album_3',
+                    name: 'Memes',
+                    count: 5,
+                    thumbnail: 'https://picsum.photos/seed/memes/300/200',
+                    date: '2023-11-05T09:15:00Z'
+                }
+            ];
+            
+            // Archivos de ejemplo
+            mediaFiles = [
+                {
+                    id: 'file_1',
+                    name: 'beach_sunset.jpg',
+                    originalName: 'playa_atardecer.jpg',
+                    url: 'https://picsum.photos/seed/playa/800/600',
+                    type: 'image/jpeg',
+                    size: 2456789,
+                    album: 'album_1',
+                    date: '2023-07-16T18:22:00Z',
+                    thumbnail: 'https://picsum.photos/seed/playa/300/200'
+                },
+                {
+                    id: 'file_2',
+                    name: 'mountain_hike.mp4',
+                    originalName: 'senderismo_montaña.mp4',
+                    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+                    type: 'video/mp4',
+                    size: 15678900,
+                    album: 'album_1',
+                    date: '2023-07-17T11:45:00Z',
+                    thumbnail: 'https://i.imgur.com/3wQ5W7B.png'
+                },
+                {
+                    id: 'file_3',
+                    name: 'ui_design.png',
+                    originalName: 'diseño_interfaz.png',
+                    url: 'https://picsum.photos/seed/ui/800/600',
+                    type: 'image/png',
+                    size: 3456123,
+                    album: 'album_2',
+                    date: '2023-09-23T16:30:00Z',
+                    thumbnail: 'https://picsum.photos/seed/ui/300/200'
+                },
+                {
+                    id: 'file_4',
+                    name: 'funny_cat.gif',
+                    originalName: 'gato_gracioso.gif',
+                    url: 'https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif',
+                    type: 'image/gif',
+                    size: 1234567,
+                    album: 'album_3',
+                    date: '2023-11-06T20:15:00Z',
+                    thumbnail: 'https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif'
+                }
+            ];
+            
+            // Actualizar contadores de álbumes
+            albums.forEach(album => {
+                album.count = mediaFiles.filter(file => file.album === album.id).length;
+            });
+            
+            // Actualizar selector de álbumes
+            updateAlbumSelect();
+        }
+    </script>
+</body>
+</html>
